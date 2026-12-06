@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #07070d;
+  --color-panel: #0e0e18;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-brand: #7c5cff;
+  --color-brand2: #2fd0ff;
+  --color-mint: #3ddc6a;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html, body { background: var(--color-ink); color: #eceefb; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: rgba(124, 92, 255, 0.45); }
+
+/* Glassmorphism */
+.glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.glass-strong { background: rgba(14, 14, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(22px); }
+
+.grad-text { background: linear-gradient(100deg, #fff 10%, #b7a6ff 45%, #2fd0ff 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn-primary { background: linear-gradient(135deg, #7c5cff, #4d7cff 60%, #2fd0ff); box-shadow: 0 6px 30px rgba(124, 92, 255, 0.4); }
+.btn-primary:hover { filter: brightness(1.12); }
+.bg-aurora {
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(124, 92, 255, 0.28), transparent 70%),
+    radial-gradient(50% 40% at 90% 10%, rgba(47, 208, 255, 0.18), transparent 70%),
+    radial-gradient(50% 50% at 50% 100%, rgba(61, 220, 106, 0.1), transparent 70%);
+}
+.checker {
+  background-color: #1a1a26;
+  background-image: linear-gradient(45deg, #232334 25%, transparent 25%, transparent 75%, #232334 75%),
+    linear-gradient(45deg, #232334 25%, transparent 25%, transparent 75%, #232334 75%);
+  background-size: 24px 24px; background-position: 0 0, 12px 12px;
+}
+
+/* Studio inputs */
+.field { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--color-line); border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none; color: #fff; }
+.field:focus { border-color: var(--color-brand); }
+input[type="range"] { accent-color: #7c5cff; }
+input[type="color"] { width: 28px; height: 28px; padding: 0; border: 1px solid var(--color-line); border-radius: 6px; background: none; cursor: pointer; }
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 8px; }
