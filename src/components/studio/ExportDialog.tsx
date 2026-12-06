@@ -22,6 +22,7 @@ export function ExportDialog({ onClose, stageRef }: { onClose: () => void; stage
   const [busy, setBusy] = useState<"" | "server" | "draft">("");
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
+  const staticHost = !!process.env.NEXT_PUBLIC_STATIC;
   const abort = useRef<AbortController | null>(null);
 
   const total = project.scenes.reduce((a, s) => a + s.duration, 0);
@@ -82,11 +83,12 @@ export function ExportDialog({ onClose, stageRef }: { onClose: () => void; stage
               <div className="flex gap-1.5">{([24, 30, 60] as const).map((f) => <Opt key={f} v={f} cur={fps} set={setFps}>{f} FPS</Opt>)}</div></div>
           </div>
           <p className="text-xs text-zinc-500">{project.scenes.length} scene(s) · {total.toFixed(1)}s · {Math.round(total * fps)} frames</p>
+          {staticHost && <p className="rounded-lg bg-amber-500/10 p-3 text-xs text-amber-200">This static demo has no render server. Use Quick draft (WebM) here, or run the app locally / on a Node host for MP4, 4K and transparent MOV.</p>}
           {error && <p className="rounded-lg bg-red-500/10 p-3 text-xs text-red-300">{error}</p>}
         </div>
 
         <div className="mt-6 flex gap-2">
-          <button onClick={serverExport} disabled={!!busy} className="btn-primary flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 font-semibold disabled:opacity-60">
+          <button onClick={serverExport} disabled={!!busy || staticHost} className="btn-primary flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 font-semibold disabled:opacity-60">
             {busy === "server" ? <><Loader2 size={15} className="animate-spin" /> Rendering with Remotion…</> : "Render & download"}
           </button>
           <button onClick={draftExport} disabled={!!busy} title="Real-time recording of the current scene at preview resolution" className="rounded-xl bg-white/8 px-4 text-xs hover:bg-white/12 disabled:opacity-60">
