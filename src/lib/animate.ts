@@ -18,6 +18,9 @@ export const EASE: Record<Easing, (p: number) => number> = {
   },
   elastic: (p) =>
     p === 0 ? 0 : p === 1 ? 1 : Math.pow(2, -10 * p) * Math.sin(((p * 10 - 0.75) * (2 * Math.PI)) / 3) + 1,
+  expoOut: (p) => (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p)),
+  spring: (p) => (p >= 1 ? 1 : 1 - Math.exp(-6.2 * p) * Math.cos(p * Math.PI * 2.2)),
+  quintInOut: (p) => (p < 0.5 ? 16 * p ** 5 : 1 - Math.pow(-2 * p + 2, 5) / 2),
   hold: () => 0,
 };
 

@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import clsx from "clsx";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { SiteSkinPanel } from "@/components/skin/SiteSkinPanel";
 import { Navbar } from "@/components/ui/Navbar";
 import { TemplateCard } from "@/components/ui/TemplateCard";
 import { CATEGORIES, TEMPLATES } from "@/lib/templates/catalog";
@@ -22,6 +23,14 @@ function Library() {
     <main className="mx-auto max-w-7xl px-5 py-10">
       <h1 className="text-3xl font-black">Templates</h1>
       <p className="mt-1 text-zinc-400">{TEMPLATES.length} editable animation templates. Hover to preview, click to open in Studio.</p>
+
+      <div className="glass mt-6 grid gap-4 rounded-2xl p-4 md:grid-cols-[380px_1fr] md:items-center">
+        <SiteSkinPanel compact />
+        <div className="text-sm text-zinc-400">
+          <div className="font-semibold text-white">Preview every template with your own skin</div>
+          Upload your Minecraft skin (or a head) and all character, boss, POV and thumbnail templates below re-render live with it.
+        </div>
+      </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <div className="glass flex items-center gap-2 rounded-xl px-3 py-2">

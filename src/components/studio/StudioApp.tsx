@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Pause, Play, Redo2, SkipBack, Undo2 } from "lucide-react";
 import { Logo } from "../ui/Navbar";
 import { getProject, saveProject } from "@/lib/projects";
+import { useSkin } from "@/lib/skinStore";
 import { selectScene, useStudio } from "@/lib/store";
 import { blankProject } from "@/lib/templates/kit";
 import { getTemplate, projectFromTemplate } from "@/lib/templates/catalog";
@@ -36,7 +37,11 @@ export function StudioApp() {
   useEffect(() => {
     const pid = params.get("project"), tid = params.get("template");
     const p = (pid && getProject(pid)) || (tid && getTemplate(tid) && projectFromTemplate(getTemplate(tid)!)) || blankProject();
+    useSkin.getState().hydrate();
+    const site = useSkin.getState().skin ?? (() => { try { return JSON.parse(localStorage.getItem("mendgg.skin.v2") || "null"); } catch { return null; } })();
+    if (!p.skin && site) p.skin = site;
     s.load(p);
+    if (tid) s.setTime(p.scenes[0].duration * 0.6); // land on a frame where the template is fully visible
     ready.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -140,7 +145,7 @@ export function StudioApp() {
             >
               <SceneStage
                 ref={stage} scene={scene} t={time} width={project.width} height={project.height} displayScale={displayScale}
-                interactive={!playing} selectedId={selectedId} onSelect={s.select}
+                skin={project.skin ?? null} interactive={!playing} selectedId={selectedId} onSelect={s.select}
                 onChange={(id, patch) => s.updateLayerAt(id, patch)}
               />
             </div>

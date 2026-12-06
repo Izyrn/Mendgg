@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneStage } from "../src/components/stage/SceneStage";
 import { ensureFonts } from "../src/lib/fonts";
-import { defaultSkinUrl } from "../src/lib/skin";
+import { defaultSkinSpec, loadSkin } from "../src/lib/mcskin";
 import { spriteUrl } from "../src/lib/sprites";
 import type { Project } from "../src/lib/types";
 
@@ -37,15 +37,16 @@ export const Main: React.FC<MainProps> = ({ project, width }) => {
   const [ready, setReady] = useState(false);
   const preload = useMemo(() => delayRender("assets"), []);
   useEffect(() => {
-    const srcs = new Set<string>([defaultSkinUrl()]);
+    const srcs = new Set<string>();
+    const skins = [project.skin ?? defaultSkinSpec(), ...project.scenes.flatMap((s) => s.layers.flatMap((l) => (l.type === "skin" && l.src ? [{ url: l.src, model: l.model }] : [])))];
     for (const s of project.scenes) {
       if (s.background.src) srcs.add(s.background.src);
       for (const l of s.layers) {
-        if (l.type === "image" || l.type === "skin") srcs.add(l.src);
+        if (l.type === "image") srcs.add(l.src);
         if (l.type === "item") srcs.add(spriteUrl(l.sprite));
       }
     }
-    Promise.all([ensureFonts(), ...[...srcs].map(loadImage)])
+    Promise.all([ensureFonts(), ...[...srcs].map(loadImage), ...skins.map((k) => loadSkin(k))])
       .then(() => { setReady(true); continueRender(preload); })
       .catch((e) => cancelRender(e));
   }, [project, preload]);
@@ -82,6 +83,7 @@ export const Main: React.FC<MainProps> = ({ project, width }) => {
           width={project.width}
           height={project.height}
           displayScale={width / project.width}
+          skin={project.skin ?? null}
         />
       )}
     </AbsoluteFill>

@@ -6,9 +6,12 @@ export type Easing =
   | "backOut"
   | "bounce"
   | "elastic"
+  | "expoOut"
+  | "spring"
+  | "quintInOut"
   | "hold";
 
-export const EASINGS: Easing[] = ["linear", "easeIn", "easeOut", "easeInOut", "backOut", "bounce", "elastic", "hold"];
+export const EASINGS: Easing[] = ["linear", "easeIn", "easeOut", "easeInOut", "backOut", "bounce", "elastic", "expoOut", "spring", "quintInOut", "hold"];
 
 export type AnimProp = "x" | "y" | "scale" | "rotation" | "opacity" | "width" | "height";
 export const ANIM_PROPS: AnimProp[] = ["x", "y", "scale", "rotation", "opacity", "width", "height"];
@@ -90,11 +93,39 @@ export interface ParticleLayer extends LayerBase {
   burst: boolean;
 }
 
+export type SkinModel = "steve" | "alex";
+/** A normalised Minecraft skin (64x64 PNG data URL, or an HD multiple) plus its arm model. */
+export interface SkinSpec {
+  url: string;
+  model: SkinModel;
+  /** optional custom head image (single face); when absent the head is built from the skin */
+  head?: string;
+  name?: string;
+}
+export type SkinView = "front" | "side" | "iso" | "3d";
+export type SkinPose = "none" | "idle" | "walk" | "wave";
+
 export interface SkinLayer extends LayerBase {
   type: "skin";
-  /** URL / data URL of a 64x64 (or 64x32) Minecraft skin; "" = default skin */
+  /** per-layer skin override (normalised data URL). "" = use the project / site skin */
   src: string;
+  model: SkinModel;
   part: "head" | "full";
+  view: SkinView;
+  /** base yaw / pitch in degrees */
+  yaw: number;
+  pitch: number;
+  /** continuous rotation, revolutions per second */
+  spin: number;
+  /** oscillating sway amplitude in degrees */
+  sway: number;
+  pose: SkinPose;
+  light: boolean;
+  shadow: boolean;
+  /** rim-light colour ("" = off) */
+  rim: string;
+  /** render hat / jacket / sleeves / pants layers */
+  overlay: boolean;
 }
 
 export interface ItemLayer extends LayerBase {
@@ -139,6 +170,8 @@ export interface Project {
   fps: number;
   scenes: Scene[];
   assets: Asset[];
+  /** skin used by every character layer without its own override */
+  skin?: SkinSpec;
   templateId?: string;
   updatedAt: number;
 }

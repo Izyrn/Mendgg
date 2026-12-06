@@ -1,7 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import type { Scene } from "../../lib/types";
+import { useSiteSkin } from "../../lib/skinStore";
+import type { Scene, SkinSpec } from "../../lib/types";
 
 const SceneStage = dynamic(() => import("./SceneStage").then((m) => m.SceneStage), { ssr: false });
 
@@ -13,10 +14,13 @@ interface Props {
   /** "hover" plays only while hovered; "always" loops continuously; "still" renders a single frame */
   play?: "hover" | "always" | "still";
   className?: string;
+  /** skin override (e.g. a project's own skin). Defaults to the visitor's uploaded skin. */
+  skin?: SkinSpec | null;
 }
 
 /** Lazily mounted live preview: only renders canvases while scrolled into view. */
-export function ScenePreview({ scene, width = 320, w = 1920, h = 1080, play = "hover", className }: Props) {
+export function ScenePreview({ scene, width = 320, w = 1920, h = 1080, play = "hover", className, skin }: Props) {
+  const siteSkin = useSiteSkin();
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [hover, setHover] = useState(false);
@@ -49,7 +53,7 @@ export function ScenePreview({ scene, width = 320, w = 1920, h = 1080, play = "h
     <div ref={box} className={className} style={{ width, height: (width * h) / w }}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div className={bgTransparent ? "checker h-full w-full overflow-hidden" : "h-full w-full overflow-hidden"}>
-        {visible && <SceneStage scene={scene} t={t} width={w} height={h} displayScale={width / w} />}
+        {visible && <SceneStage scene={scene} t={t} width={w} height={h} displayScale={width / w} skin={skin ?? siteSkin} />}
       </div>
     </div>
   );

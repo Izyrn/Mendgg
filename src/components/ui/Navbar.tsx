@@ -6,6 +6,7 @@ import clsx from "clsx";
 
 const LINKS = [
   { href: "/templates", label: "Templates" },
+  { href: "/skins", label: "Skin Lab" },
   { href: "/studio", label: "Studio" },
   { href: "/pricing", label: "Pricing" },
   { href: "/dashboard", label: "Dashboard" },

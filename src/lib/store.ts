@@ -172,7 +172,7 @@ export const useStudio = create<State>((set, get) => {
     addParticles: (preset) =>
       get().addLayer(Par({ name: `Particles · ${preset}`, preset, burst: preset === "sparks" || preset === "confetti" || preset === "pixels", width: preset === "snow" || preset === "embers" || preset === "bubbles" ? W : 100, height: preset === "snow" || preset === "embers" || preset === "bubbles" ? H : 100, speed: preset === "snow" ? 120 : 420 })),
     addItem: (sprite) => get().addLayer(Itm({ name: sprite, sprite, glow: "#7c5cff", width: 360, height: 360 })),
-    addSkin: (src = "", part = "full") => get().addLayer(Skn({ src, part, width: part === "full" ? 300 : 260, height: part === "full" ? 600 : 260, name: part === "full" ? "Character" : "Head" })),
+    addSkin: (src = "", part = "full") => get().addLayer(Skn({ src, part, view: part === "full" ? "3d" : "iso", width: part === "full" ? 340 : 300, height: part === "full" ? 600 : 300, name: part === "full" ? "Character" : "Head", shadow: part === "full" })),
     addImage: (src, name = "Image") => {
       const img = new Image();
       img.onload = () => {

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Film, Layers, Sparkles, Wand2, Zap, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
+import { SiteSkinPanel } from "@/components/skin/SiteSkinPanel";
 import { ScenePreview } from "@/components/stage/ScenePreview";
 import { Navbar } from "@/components/ui/Navbar";
 import { TemplateCard } from "@/components/ui/TemplateCard";
@@ -18,7 +19,7 @@ const FEATURES = [
 ];
 
 export default function Home() {
-  const hero = useMemo(() => buildTemplateScene(getTemplate("premium-item-showcase")!), []);
+  const hero = useMemo(() => buildTemplateScene(getTemplate("character-introduction")!), []);
   const featured = TEMPLATES.filter((_, i) => i % 7 === 0).slice(0, 8);
   return (
     <div className="bg-aurora min-h-screen">
@@ -44,6 +45,14 @@ export default function Home() {
             className="glass overflow-hidden rounded-3xl p-2 shadow-2xl shadow-brand/20">
             <ScenePreview scene={hero} width={620} play="always" className="mx-auto max-w-full overflow-hidden rounded-2xl" />
           </motion.div>
+        </section>
+
+        <section className="glass grid items-center gap-5 rounded-2xl p-5 md:grid-cols-[380px_1fr]">
+          <SiteSkinPanel compact />
+          <div>
+            <h2 className="text-xl font-bold">Try it with your own skin</h2>
+            <p className="mt-1 text-sm text-zinc-400">Drop your Minecraft skin PNG — every character template on the site re-renders with your skin in 3D, instantly.</p>
+          </div>
         </section>
 
         <section className="py-8">

@@ -16,6 +16,9 @@ export interface Particle {
   alpha: number;
   rot: number;
   color: string;
+  /** velocity (px/s) — used for spark streaks */
+  vx: number;
+  vy: number;
 }
 
 /**
@@ -35,13 +38,16 @@ export function particlesAt(l: ParticleLayer, w: number, h: number, t: number): 
       const sp = l.speed * (0.35 + r() * 0.9);
       const life = 0.9 + r() * 1.4;
       if (t > life) continue;
+      const ease = 1 - Math.pow(t / life, 2);
       out.push({
         x: w / 2 + Math.cos(ang) * sp * t,
         y: h / 2 + Math.sin(ang) * sp * t + 0.5 * l.gravity * t * t,
-        size: size * (1 - (t / life) * 0.5),
-        alpha: 1 - t / life,
+        size: size * (1 - (t / life) * 0.55),
+        alpha: Math.max(0, ease),
         rot: (ang + t * 6 * (r() - 0.5)) * 57.3,
         color: colour,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp + l.gravity * t,
       });
     } else {
       const dir = l.preset === "embers" || l.preset === "bubbles" ? -1 : 1;
@@ -51,7 +57,8 @@ export function particlesAt(l: ParticleLayer, w: number, h: number, t: number): 
       const sway = Math.sin(t * (1 + r() * 2) + r() * 6) * 24;
       const y = (((y0 + dir * spd * t) % h) + h) % h;
       const edge = Math.min(y, h - y) / (h * 0.15);
-      out.push({ x: x0 + sway, y, size, alpha: Math.min(1, edge) * (0.5 + r() * 0.5), rot: t * 90 * r(), color: colour });
+      const tw = 0.65 + 0.35 * Math.sin(t * (2 + r() * 4) + r() * 6.28);
+      out.push({ x: x0 + sway, y, size, alpha: Math.min(1, edge) * (0.5 + r() * 0.5) * tw, rot: t * 90 * r(), color: colour, vx: 0, vy: dir * spd });
     }
   }
   return out;

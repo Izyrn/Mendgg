@@ -70,18 +70,18 @@ export const SPRITES: Record<string, (p: Px) => void> = {
 export const SPRITE_NAMES = Object.keys(SPRITES);
 const cache = new Map<string, string>();
 
-/** 256x256 nearest-neighbour data URL (16x upscale of a 16x16 sprite). */
+/** Native 16x16 data URL — the stage draws it with smoothing off so every pixel stays sharp at any size. */
 export function spriteUrl(name: string): string {
   if (typeof document === "undefined") return "";
   const hit = cache.get(name);
   if (hit) return hit;
   const c = document.createElement("canvas");
-  c.width = c.height = 256;
+  c.width = c.height = 16;
   const g = c.getContext("2d")!;
   const draw = SPRITES[name] ?? SPRITES.block;
   const px: Px = (x, y, col, w = 1, h = 1) => {
     g.fillStyle = col;
-    g.fillRect(x * 16, y * 16, w * 16, h * 16);
+    g.fillRect(x, y, w, h);
   };
   draw(px);
   const url = c.toDataURL();

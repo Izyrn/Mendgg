@@ -6,6 +6,9 @@ import { resolveLayer } from "@/lib/animate";
 import { FONTS } from "@/lib/fonts";
 import { selectScene, useStudio } from "@/lib/store";
 import { SPRITE_NAMES } from "@/lib/sprites";
+import { parseSkinFile, SkinError } from "@/lib/mcskin";
+import { useState } from "react";
+import type { SkinLayer } from "@/lib/types";
 import { AnimProp, EASINGS, Easing, Layer } from "@/lib/types";
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -159,13 +162,45 @@ function LayerInspector({ layer }: { layer: Layer }) {
         </Group>
       )}
 
-      {layer.type === "skin" && (
-        <Group title="Minecraft skin">
-          <Row label="Part"><select className="field" value={layer.part} onChange={(e) => u({ part: e.target.value } as Partial<Layer>)}><option value="full">Full body</option><option value="head">Head</option></select></Row>
-          <Row label="Upload"><input type="file" accept="image/png" className="text-[11px]" onChange={(e) => { const f = e.target.files?.[0]; if (f) { const r = new FileReader(); r.onload = () => u({ src: r.result as string } as Partial<Layer>); r.readAsDataURL(f); } }} /></Row>
-        </Group>
-      )}
+      {layer.type === "skin" && <SkinInspector layer={layer} u={u} />}
       {void L}
     </>
+  );
+}
+
+function SkinInspector({ layer, u }: { layer: SkinLayer; u: (p: Partial<Layer>) => void }) {
+  const [err, setErr] = useState("");
+  const set = (p: Partial<SkinLayer>) => u(p as Partial<Layer>);
+  const num = (k: "yaw" | "pitch" | "spin" | "sway", step = 1) => (
+    <input type="number" step={step} className="field" value={layer[k]} onChange={(e) => set({ [k]: Number(e.target.value) })} />
+  );
+  return (
+    <Group title="Minecraft character">
+      <Row label="Part"><select className="field" value={layer.part} onChange={(e) => set({ part: e.target.value as SkinLayer["part"] })}><option value="full">Full body</option><option value="head">Head</option></select></Row>
+      <Row label="View"><select className="field" value={layer.view} onChange={(e) => set({ view: e.target.value as SkinLayer["view"] })}><option value="front">Front</option><option value="side">Side</option><option value="iso">Isometric</option><option value="3d">3D</option></select></Row>
+      <Row label="Yaw">{num("yaw")}</Row>
+      <Row label="Pitch">{num("pitch")}</Row>
+      <Row label="Spin rev/s">{num("spin", 0.05)}</Row>
+      <Row label="Sway °">{num("sway")}</Row>
+      <Row label="Pose"><select className="field" value={layer.pose} onChange={(e) => set({ pose: e.target.value as SkinLayer["pose"] })}>{["none", "idle", "walk", "wave"].map((p) => <option key={p}>{p}</option>)}</select></Row>
+      <Row label="Lighting"><input type="checkbox" checked={layer.light} onChange={(e) => set({ light: e.target.checked })} /></Row>
+      <Row label="Shadow"><input type="checkbox" checked={layer.shadow} onChange={(e) => set({ shadow: e.target.checked })} /></Row>
+      <Row label="Rim light"><input type="color" value={layer.rim || "#9fd8ff"} onChange={(e) => set({ rim: e.target.value })} /><label className="flex items-center gap-1 text-[11px] text-zinc-500"><input type="checkbox" checked={!!layer.rim} onChange={(e) => set({ rim: e.target.checked ? "#9fd8ff" : "" })} />on</label></Row>
+      <Row label="Skin layers"><input type="checkbox" checked={layer.overlay} onChange={(e) => set({ overlay: e.target.checked })} /><span className="text-[10px] text-zinc-600">hat · jacket · sleeves · pants</span></Row>
+      <Row label="Skin">
+        {layer.src ? (
+          <button className="text-[11px] text-brand2 hover:underline" onClick={() => set({ src: "" })}>Custom — use project skin</button>
+        ) : <span className="text-[11px] text-zinc-500">Project skin</span>}
+      </Row>
+      <Row label="Override">
+        <input type="file" accept="image/png" className="text-[11px]" onChange={async (e) => {
+          const f = e.target.files?.[0]; e.target.value = "";
+          if (!f) return;
+          try { const spec = await parseSkinFile(f); setErr(""); set({ src: spec.url, model: spec.model }); }
+          catch (x) { setErr(x instanceof SkinError ? x.message : "Could not load skin"); }
+        }} />
+      </Row>
+      {err && <p className="text-[11px] text-red-300">{err}</p>}
+    </Group>
   );
 }

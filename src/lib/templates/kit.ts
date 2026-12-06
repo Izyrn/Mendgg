@@ -12,7 +12,7 @@ export const uid = (p = "id") => `${p}_${(counter++).toString(36)}${Math.random(
 type Pt = [number, number, Easing?];
 /** Build keyframes: k("y", [0, 500], [0.8, 300, "backOut"]) */
 export const k = (prop: AnimProp, ...pts: Pt[]): Keyframe[] =>
-  pts.map(([t, value, easing]) => ({ id: uid("kf"), prop, t, value, easing: easing ?? "easeOut" }));
+  pts.map(([t, value, easing]) => ({ id: uid("kf"), prop, t, value, easing: easing ?? "expoOut" }));
 
 const base = (name: string) => ({
   id: uid("l"), name, x: W / 2, y: H / 2, width: 400, height: 120, rotation: 0, opacity: 1, scale: 1,
@@ -32,7 +32,10 @@ export const Par = (o: Partial<ParticleLayer>): ParticleLayer => ({
   ...base("Particles"), type: "particles", preset: "sparks", count: 80, color: "#ffd23f", color2: "#ffffff",
   seed: 1, size: 7, speed: 400, gravity: 500, burst: true, width: 100, height: 100, ...o,
 });
-export const Skn = (o: Partial<SkinLayer>): SkinLayer => ({ ...base("Skin"), type: "skin", src: "", part: "full", ...o });
+export const Skn = (o: Partial<SkinLayer>): SkinLayer => ({
+  ...base("Skin"), type: "skin", src: "", model: "steve", part: "full", view: "3d", yaw: -22, pitch: 8, spin: 0, sway: 0,
+  pose: "idle", light: true, shadow: true, rim: "#9fd8ff", overlay: true, ...o,
+});
 export const Itm = (o: Partial<ItemLayer>): ItemLayer => ({
   ...base("Item"), type: "item", sprite: "diamond", glow: "", spin: 0, width: 400, height: 400, ...o,
 });
